@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certifide — Proof, not promises.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="certifide-icon.svg">
+<style>
+  :root{
+    --bg: #F6F7F4;
+    --panel: #FFFFFF;
+    --ink: #12181A;
+    --ink-muted: #5B625F;
+    --line: #DEE1D9;
+    --line-strong: #C7CBC1;
+    --accent: #0E6E5C;
+    --accent-bright: #12896F;
+    --gold: #B8832E;
+    --sage: #7C8F7A;
+
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Public Sans', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    background: var(--bg);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 42px 42px;
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a{ color: inherit; }
+  ::selection{ background: var(--accent); color: #fff; }
+  :focus-visible{ outline: 2px solid var(--accent-bright); outline-offset: 3px; }
+
+  .wrap{ max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+
+  .eyebrow{
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 16px 0;
+  }
+
+  /* ---------- REVEAL ---------- */
+  .reveal{
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 700ms cubic-bezier(.2,.7,.3,1), transform 700ms cubic-bezier(.2,.7,.3,1);
+  }
+  .reveal.visible{ opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity: 1; transform: none; transition: none; }
+  }
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(246,247,244,0.86);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner{ display:flex; align-items:center; justify-content: space-between; padding-top: 18px; padding-bottom: 18px; }
+  .wordmark{
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    color: var(--ink);
+    display:flex; align-items:center; gap: 8px;
+  }
+  .wordmark .dot{ width:7px; height:7px; border-radius:50%; background: var(--accent-bright); display:inline-block; }
+  .mark{ display:inline-flex; flex:none; }
+  .nav-links{ display:flex; align-items:center; gap: 26px; font-size: 14px; }
+  .nav-links a{ text-decoration:none; color: var(--ink-muted); }
+  .nav-links a:hover{ color: var(--ink); }
+  .nav-cta{
+    font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.03em;
+    background: var(--ink); color: #fff !important;
+    padding: 9px 16px; border-radius: 3px; text-decoration: none;
+  }
+  .nav-cta:hover{ background: var(--accent); }
+  @media (max-width: 720px){ .nav-links a:not(.nav-cta){ display:none; } }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding-top: clamp(56px, 9vw, 108px);
+    padding-bottom: clamp(48px, 7vw, 88px);
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 52px;
+    align-items: center;
+  }
+  @media (max-width: 860px){ .hero{ grid-template-columns: 1fr; } }
+  .hero h1{
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(38px, 5.6vw, 66px);
+    line-height: 1.04;
+    margin: 0 0 20px 0;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 span{ color: var(--accent); }
+  .hero p.lede{
+    font-size: clamp(16px, 1.5vw, 18px);
+    color: var(--ink-muted);
+    max-width: 46ch;
+    margin: 0 0 32px 0;
+  }
+  .cta-row{ display:flex; gap: 14px; flex-wrap: wrap; }
+  .btn{
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.03em;
+    padding: 13px 22px; border-radius: 3px; text-decoration: none;
+    display:inline-block; border: 1px solid transparent; cursor:pointer;
+  }
+  .btn-primary{ background: var(--ink); color: #fff; }
+  .btn-primary:hover{ background: var(--accent); }
+  .btn-ghost{ border-color: var(--line-strong); color: var(--ink); background: transparent; }
+  .btn-ghost:hover{ border-color: var(--accent); color: var(--accent); }
+
+  /* ---------- SCAN CARD (signature) ---------- */
+  .scan-stage{ display:flex; align-items:center; justify-content:center; }
+  .scan-card{
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    background: var(--panel);
+    border: 1px dashed var(--line-strong);
+    border-radius: 6px;
+    padding: 22px 22px 26px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .scan-row{
+    display:flex; justify-content: space-between; align-items:center;
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+    letter-spacing: 0.05em;
+    padding-bottom: 14px; margin-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  #scanId{ color: var(--ink); }
+  .scan-beam{
+    position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
+    box-shadow: 0 0 14px var(--accent-bright);
+    opacity: 0;
+  }
+  .scan-beam.run{ animation: sweep 1600ms ease-in-out 1; }
+  @keyframes sweep{
+    0%{ top: 0; opacity: 1; }
+    92%{ opacity: 1; }
+    100%{ top: 100%; opacity: 0; }
+  }
+  .scan-body{ display:flex; align-items:center; gap: 16px; min-height: 84px; }
+  .scan-check{ flex: none; width: 46px; height: 46px; }
+  .scan-check circle{
+    fill: none; stroke: var(--accent); stroke-width: 2;
+    stroke-dasharray: 145; stroke-dashoffset: 145;
+    transition: stroke-dashoffset 500ms ease 200ms;
+  }
+  .scan-check path{
+    fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 24; stroke-dashoffset: 24;
+    transition: stroke-dashoffset 350ms ease 650ms;
+  }
+  .scan-card.done .scan-check circle{ stroke-dashoffset: 0; }
+  .scan-card.done .scan-check path{ stroke-dashoffset: 0; }
+  .scan-text{ opacity: 0; transform: translateY(4px); transition: opacity 400ms ease 500ms, transform 400ms ease 500ms; }
+  .scan-card.done .scan-text{ opacity: 1; transform: translateY(0); }
+  .scan-text .tier{ font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em; color: var(--accent); margin: 0 0 4px 0; }
+  .scan-text .sub{ font-size: 12.5px; color: var(--ink-muted); margin: 0; }
+  .scan-hint{ margin-top: 16px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); text-align:center; }
+  @media (prefers-reduced-motion: reduce){
+    .scan-beam.run{ animation: none; }
+    .scan-check circle, .scan-check path{ transition: none; }
+  }
+
+  /* ---------- SECTIONS ---------- */
+  section{ padding-top: clamp(56px, 8vw, 96px); padding-bottom: clamp(56px, 8vw, 96px); }
+  .rule{ border: none; border-top: 1px solid var(--line); margin: 0; }
+
+  .problem{ max-width: 760px; }
+  .problem h2{
+    font-family: var(--font-display); font-weight: 500;
+    font-size: clamp(26px, 3.4vw, 36px); line-height: 1.3; margin: 0 0 20px 0;
+  }
+  .problem p{ color: var(--ink-muted); font-size: 16.5px; margin: 0 0 16px 0; max-width: 62ch; }
+  .problem strong{ color: var(--ink); font-weight: 600; }
+
+  /* ---------- HOW IT WORKS ---------- */
+  .steps{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+    border: 1px solid var(--line); border-radius: 4px; overflow:hidden; margin-top: 36px;
+    background: var(--panel);
+  }
+  @media (max-width: 780px){ .steps{ grid-template-columns: 1fr; } }
+  .step{ padding: 32px 28px; border-right: 1px solid var(--line); }
+  .step:last-child{ border-right: none; }
+  @media (max-width: 780px){
+    .step{ border-right:none; border-bottom: 1px solid var(--line); }
+    .step:last-child{ border-bottom: none; }
+  }
+  .step .num{ font-family: var(--font-mono); color: var(--gold); font-size: 13px; display:block; margin-bottom: 14px; }
+  .step h3{ font-family: var(--font-body); font-size: 17px; font-weight: 600; margin: 0 0 10px 0; }
+  .step p{ color: var(--ink-muted); font-size: 14.5px; margin:0; }
+
+  /* ---------- DIRECTORY ---------- */
+  .dir-head{ display:flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 30px; }
+  .dir-head h2{ font-family: var(--font-display); font-weight: 500; font-size: clamp(26px, 3.2vw, 34px); margin: 0; }
+  .dir-head p{ color: var(--ink-muted); font-size: 14.5px; max-width: 40ch; margin:0; }
+
+  .dir-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 900px){ .dir-grid{ grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px){ .dir-grid{ grid-template-columns: 1fr; } }
+
+  .card{
+    background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 20px;
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  }
+  .card:hover{ transform: translateY(-3px); box-shadow: 0 10px 24px rgba(18,24,26,0.06); }
+  .card-top{ display:flex; align-items:center; gap:12px; margin-bottom: 14px; }
+  .badge-dot{
+    width: 30px; height:30px; border-radius:50%; flex: none;
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-mono); font-size: 12px;
+    border: 1px solid transparent;
+  }
+  .tier-audited .badge-dot{ background: #F6ECD9; color: var(--gold); border-color: var(--gold); }
+  .tier-provenance .badge-dot{ background: #E4F1EC; color: var(--accent); border-color: var(--accent); }
+  .tier-self .badge-dot{ background: transparent; border-color: var(--sage); color: var(--sage); }
+  .tier-audited:hover{ border-color: var(--gold); }
+  .tier-provenance:hover{ border-color: var(--accent); }
+  .tier-self:hover{ border-color: var(--sage); }
+  .card-name{ font-weight: 600; font-size: 15px; }
+  .card-role{ color: var(--ink-muted); font-size: 12.5px; margin-top: 2px; }
+  .card-meta{
+    font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted);
+    border-top: 1px solid var(--line); padding-top: 12px; display:flex; justify-content: space-between;
+  }
+  .tier-label-audited{ color: var(--gold); }
+  .tier-label-provenance{ color: var(--accent); }
+  .tier-label-self{ color: var(--sage); }
+
+  /* ---------- BRANDS/STUDIOS ---------- */
+  .brands{ display:grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  @media (max-width: 860px){ .brands{ grid-template-columns: 1fr; } }
+  .brands h2{ font-family: var(--font-display); font-weight: 500; font-size: clamp(26px, 3.4vw, 36px); margin: 0 0 18px 0; }
+  .brands p{ color: var(--ink-muted); font-size: 16px; max-width: 48ch; }
+
+  .search-mock{ background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; }
+  .search-bar{
+    display:flex; align-items:center; gap:10px; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px;
+    font-family: var(--font-mono); font-size: 13px; color: var(--ink-muted); margin-bottom: 14px;
+  }
+  .chips{ display:flex; flex-wrap:wrap; gap: 8px; }
+  .chip{ font-family: var(--font-mono); font-size: 11.5px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 6px 12px; color: var(--ink-muted); }
+  .chip.active{ border-color: var(--accent); color: var(--accent); }
+
+  /* ---------- MARK SHOWCASE ---------- */
+  .mark-showcase{ display:grid; grid-template-columns: 1fr 1.3fr; gap: 48px; align-items: center; }
+  @media (max-width: 860px){ .mark-showcase{ grid-template-columns: 1fr; } }
+  .mark-showcase h2{ font-family: var(--font-display); font-weight: 500; font-size: clamp(26px, 3.4vw, 36px); margin: 0 0 18px 0; }
+  .mark-showcase p{ color: var(--ink-muted); font-size: 16px; max-width: 48ch; margin: 0 0 16px 0; }
+  .seal-frame{ display:flex; align-items:center; justify-content:center; padding: 20px; }
+  .seal-frame img{ width: min(220px, 70vw); height: auto; }
+  .badge-frame{ display:flex; flex-direction:column; gap: 12px; align-items:center; }
+  .badge-frame img{ width: 100%; max-width: 260px; height: auto; border-radius: 6px; }
+  .badge-caption{ font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); text-align:center; }
+
+  /* ---------- WAITLIST ---------- */
+  .waitlist{ background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .wl-inner{ max-width: 560px; }
+  .waitlist h2{ font-family: var(--font-display); font-weight: 500; font-size: clamp(28px, 3.6vw, 38px); margin: 0 0 14px 0; }
+  .waitlist p.sub{ color: var(--ink-muted); margin: 0 0 30px 0; font-size: 15.5px; }
+
+  form.wl-form{ display:flex; flex-direction:column; gap: 14px; }
+  .field-row{ display:flex; gap: 12px; flex-wrap: wrap; }
+  input[type="email"], select{
+    font-family: var(--font-body); font-size: 14.5px; background: var(--bg);
+    border: 1px solid var(--line-strong); color: var(--ink);
+    padding: 13px 14px; border-radius: 3px; flex: 1; min-width: 180px;
+  }
+  select{ font-family: var(--font-mono); font-size: 12.5px; }
+  input::placeholder{ color: var(--ink-muted); }
+
+  .wl-status{ font-family: var(--font-mono); font-size: 13px; margin-top: 6px; min-height: 18px; }
+  .wl-status.ok{ color: var(--accent); }
+  .wl-status.err{ color: #B23A2E; }
+
+  /* ---------- FOOTER ---------- */
+  footer{ padding-top: 40px; padding-bottom: 40px; }
+  .foot-inner{ display:flex; justify-content: space-between; align-items:center; flex-wrap: wrap; gap: 16px; }
+  .foot-inner .wordmark{ font-size: 14px; }
+  .foot-fine{ font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted); }
+
+  /* ---------- SCROLL PROGRESS GAUGE ---------- */
+  .gauge{
+    position: fixed; right: 20px; top: 50%; transform: translateY(-50%);
+    width: 2px; height: 140px; background: var(--line); z-index: 45;
+    border-radius: 2px;
+  }
+  .gauge-fill{ position:absolute; bottom:0; left:0; width:100%; height:0%; background: var(--accent-bright); border-radius: 2px; }
+  .gauge-pct{
+    position: fixed; right: 30px; top: calc(50% + 78px); transform: translateY(-50%);
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); z-index: 45;
+  }
+  @media (max-width: 900px){ .gauge, .gauge-pct{ display:none; } }
+</style>
+</head>
+<body>
+
+<div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>
+<div class="gauge-pct" id="gaugePct">00%</div>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="wordmark" href="#top">
+      <svg class="mark" width="20" height="20" viewBox="0 0 64 64">
+        <g fill="none" stroke="#12181A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10,24 L10,10 L24,10"/>
+          <path d="M40,10 L54,10 L54,24"/>
+          <path d="M10,40 L10,54 L24,54"/>
+          <path d="M54,40 L54,54 L40,54"/>
+        </g>
+        <path d="M21,34 L27,40 L43,22" fill="none" stroke="#0E6E5C" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      CERTIFIDE
+    </a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#directory">Directory</a>
+      <a href="#brands">For brands &amp; studios</a>
+      <a class="nav-cta" href="#waitlist">Join the waitlist</a>
+    </div>
+  </div>
+</nav>
+
+<div id="top"></div>
+<div class="wrap hero">
+  <div class="reveal">
+    <p class="eyebrow">A verification standard for the AI era</p>
+    <h1>Proof, <span>not</span><br>promises.</h1>
+    <p class="lede">Certifide is a verification standard for human-made advertising, film, and television — a badge, a public registry, and a way to check what's real before you trust it.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#waitlist">Join the waitlist</a>
+      <a class="btn btn-ghost" href="#how">See how it works</a>
+    </div>
+  </div>
+  <div class="scan-stage reveal">
+    <div class="scan-card" id="scanCard" role="button" tabindex="0" aria-label="Replay verification scan">
+      <div class="scan-beam" id="scanBeam"></div>
+      <div class="scan-row"><span>SPECIMEN</span><span id="scanId">— — — —</span></div>
+      <div class="scan-body">
+        <svg class="scan-check" viewBox="0 0 46 46">
+          <circle cx="23" cy="23" r="19"></circle>
+          <path d="M14 23 L20 29 L32 15"></path>
+        </svg>
+        <div class="scan-text">
+          <p class="tier">VERIFIED HUMAN</p>
+          <p class="sub">Provenance-verified · logged and timestamped</p>
+        </div>
+      </div>
+      <p class="scan-hint">Click to re-scan</p>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<section class="problem wrap reveal">
+  <p class="eyebrow">Why now</p>
+  <h2>AI can generate actors, voices, and entire campaigns faster than anyone can check by eye.</h2>
+  <p>Self-declared "AI-free" badges ask you to take a stranger's word for it. New disclosure rules from unions and states are starting to require actual proof — a promise isn't going to satisfy an audit.</p>
+  <p><strong>Certifide pairs a real verification trail with a public registry</strong>, so the badge means something, and anyone can go check for themselves.</p>
+</section>
+
+<hr class="rule">
+
+<section class="wrap reveal" id="how">
+  <p class="eyebrow">How it works</p>
+  <h2 style="font-family:var(--font-display); font-weight:500; font-size:clamp(26px,3.4vw,36px); margin:0; max-width:36ch;">Three steps from "trust me" to "check for yourself."</h2>
+  <div class="steps">
+    <div class="step">
+      <span class="num">01</span>
+      <h3>Verify</h3>
+      <p>Self-certify for free, or pay for an audited review of source files, edit history, cast records, or production process.</p>
+    </div>
+    <div class="step">
+      <span class="num">02</span>
+      <h3>Get listed</h3>
+      <p>Your profile or production joins the public Certifide registry, with tier, category, and verification date on display.</p>
+    </div>
+    <div class="step">
+      <span class="num">03</span>
+      <h3>Get found</h3>
+      <p>Audiences, buyers, and studios search the registry directly — no more guessing, no more taking your word for it.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="wrap reveal" id="directory">
+  <div class="dir-head">
+    <div>
+      <p class="eyebrow" style="margin-bottom:8px;">The directory</p>
+      <h2>A living registry, not a one-time certificate.</h2>
+    </div>
+    <p>Badges expire. Listings update. Trust here is current, not a screenshot from last year.</p>
+  </div>
+
+  <div class="dir-grid">
+    <div class="card tier-provenance">
+      <div class="card-top">
+        <div class="badge-dot">P</div>
+        <div>
+          <div class="card-name">Nordkap Outdoor</div>
+          <div class="card-role">Autumn campaign</div>
+        </div>
+      </div>
+      <div class="card-meta"><span class="tier-label-provenance">Provenance-verified</span><span>Jun 2026</span></div>
+    </div>
+
+    <div class="card tier-audited">
+      <div class="card-top">
+        <div class="badge-dot">A</div>
+        <div>
+          <div class="card-name">Chalet Nine</div>
+          <div class="card-role">Series, Season 2</div>
+        </div>
+      </div>
+      <div class="card-meta"><span class="tier-label-audited">Audited</span><span>May 2026</span></div>
+    </div>
+
+    <div class="card tier-self">
+      <div class="card-top">
+        <div class="badge-dot">S</div>
+        <div>
+          <div class="card-name">R. Ferreira</div>
+          <div class="card-role">Illustrator &amp; concept artist</div>
+        </div>
+      </div>
+      <div class="card-meta"><span class="tier-label-self">Self-certified</span><span>Jul 2026</span></div>
+    </div>
+
+    <div class="card tier-audited">
+      <div class="card-top">
+        <div class="badge-dot">A</div>
+        <div>
+          <div class="card-name">Lindqvist Films</div>
+          <div class="card-role">Feature production</div>
+        </div>
+      </div>
+      <div class="card-meta"><span class="tier-label-audited">Audited</span><span>Apr 2026</span></div>
+    </div>
+
+    <div class="card tier-provenance">
+      <div class="card-top">
+        <div class="badge-dot">P</div>
+        <div>
+          <div class="card-name">Adeyemi Media</div>
+          <div class="card-role">Newsroom segment</div>
+        </div>
+      </div>
+      <div class="card-meta"><span class="tier-label-provenance">Provenance-verified</span><span>Jun 2026</span></div>
+    </div>
+
+    <div class="card tier-self">
+      <div class="card-top">
+        <div class="badge-dot">S</div>
+        <div>
+          <div class="card-name">M. Novak</div>
+          <div class="card-role">Photographer</div>
+        </div>
+      </div>
+      <div class="card-meta"><span class="tier-label-self">Self-certified</span><span>Jul 2026</span></div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="wrap brands reveal" id="brands">
+  <div>
+    <p class="eyebrow">For brands &amp; studios</p>
+    <h2>Stop guessing who's real.</h2>
+    <p>Search the registry before you sign a sponsorship, license a campaign, or greenlight a series. Filter by tier, category, and verification date — the same way you'd check any other credential.</p>
+  </div>
+  <div class="search-mock">
+    <div class="search-bar">Search verified productions…</div>
+    <div class="chips">
+      <span class="chip active">Tier: Audited</span>
+      <span class="chip">Category: Series</span>
+      <span class="chip">Category: Campaign</span>
+      <span class="chip">Verified: Last 90 days</span>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="wrap mark-showcase reveal">
+  <div class="seal-frame">
+    <img src="certifide-seal-primary.svg" alt="The Certifide seal — a circular verification mark with the scan-bracket-and-checkmark motif at its center">
+  </div>
+  <div>
+    <p class="eyebrow">The mark</p>
+    <h2>A logo, plus a code you can check.</h2>
+    <p>The seal on its own only tells you a claim was made. What makes it verifiable is the code beside it — searchable in the Certifide directory, confirming exactly when and how that piece of media was assessed.</p>
+    <div class="badge-frame">
+      <img src="certifide-media-badge.svg" alt="Example of the Certifide badge as it appears on media, showing the seal alongside a searchable verification code, in light and dark variants">
+      <p class="badge-caption">How it appears on an ad, film, or series — light and dark variants</p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="waitlist" id="waitlist">
+  <div class="wrap wl-inner reveal">
+    <p class="eyebrow">Join the waitlist</p>
+    <h2>Be verified from day one.</h2>
+    <p class="sub">Leave your email and we'll reach out as verification tiers open — creators and productions first, then brand and studio access.</p>
+    <form class="wl-form" id="wlForm">
+      <div class="field-row">
+        <input type="email" id="wlEmail" placeholder="you@email.com" required>
+        <select id="wlRole">
+          <option value="creator">I'm a creator</option>
+          <option value="production">I'm a production or studio</option>
+          <option value="brand">I'm a brand / agency</option>
+          <option value="press">I'm press</option>
+        </select>
+      </div>
+      <div>
+        <button class="btn btn-primary" type="submit">Join the waitlist</button>
+      </div>
+      <div class="wl-status" id="wlStatus"></div>
+    </form>
+  </div>
+</section>
+
+<footer class="wrap">
+  <div class="foot-inner">
+    <a class="wordmark" href="#top">
+      <svg class="mark" width="18" height="18" viewBox="0 0 64 64">
+        <g fill="none" stroke="#12181A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10,24 L10,10 L24,10"/>
+          <path d="M40,10 L54,10 L54,24"/>
+          <path d="M10,40 L10,54 L24,54"/>
+          <path d="M54,40 L54,54 L40,54"/>
+        </g>
+        <path d="M21,34 L27,40 L43,22" fill="none" stroke="#0E6E5C" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      CERTIFIDE
+    </a>
+    <span class="foot-fine">© 2026 Certifide. Proof, not promises.</span>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        entry.target.style.transitionDelay = (i % 3) * 70 + 'ms';
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Scroll progress gauge
+  const gaugeFill = document.getElementById('gaugeFill');
+  const gaugePct = document.getElementById('gaugePct');
+  function updateGauge(){
+    const h = document.documentElement;
+    const scrollTop = h.scrollTop || document.body.scrollTop;
+    const scrollHeight = h.scrollHeight - h.clientHeight;
+    const pct = scrollHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100)) : 0;
+    gaugeFill.style.height = pct + '%';
+    gaugePct.textContent = String(Math.round(pct)).padStart(2, '0') + '%';
+  }
+  document.addEventListener('scroll', updateGauge, { passive: true });
+  updateGauge();
+
+  // Scan card: scramble-decrypt + beam sweep + checkmark draw
+  const scanCard = document.getElementById('scanCard');
+  const scanBeam = document.getElementById('scanBeam');
+  const scanId = document.getElementById('scanId');
+  const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let scanTimer = null;
+
+  function randomCode(){
+    let s = '';
+    for (let i = 0; i < 8; i++){
+      if (i === 4) s += '-';
+      s += CHARS[Math.floor(Math.random() * CHARS.length)];
+    }
+    return 'CTF-' + s;
+  }
+
+  function runScan(){
+    if (scanTimer) clearInterval(scanTimer);
+    scanCard.classList.remove('done');
+    scanBeam.classList.remove('run');
+    void scanBeam.offsetWidth;
+    scanBeam.classList.add('run');
+
+    let ticks = 0;
+    const maxTicks = 14;
+    scanTimer = setInterval(() => {
+      scanId.textContent = randomCode();
+      ticks++;
+      if (ticks >= maxTicks) {
+        clearInterval(scanTimer);
+        scanId.textContent = 'CTF-49B2-2026';
+        scanCard.classList.add('done');
+      }
+    }, 65);
+  }
+
+  window.addEventListener('load', () => setTimeout(runScan, 300));
+  scanCard.addEventListener('click', runScan);
+  scanCard.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); runScan(); } });
+
+  // Waitlist form -> persistent storage
+  const form = document.getElementById('wlForm');
+  const status = document.getElementById('wlStatus');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('wlEmail').value.trim();
+    const role = document.getElementById('wlRole').value;
+    if (!email) return;
+
+    status.textContent = 'Joining…';
+    status.className = 'wl-status';
+
+    const entry = { email, role, ts: new Date().toISOString() };
+    const key = 'waitlist:' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+
+    try {
+      if (window.storage && window.storage.set) {
+        const result = await window.storage.set(key, JSON.stringify(entry), true);
+        if (!result) throw new Error('Storage returned no result');
+      }
+      status.textContent = "You're on the list. We'll reach out as verification opens.";
+      status.className = 'wl-status ok';
+      form.reset();
+    } catch (err) {
+      console.error('Waitlist storage error:', err);
+      status.textContent = 'Something went wrong — please try again.';
+      status.className = 'wl-status err';
+    }
+  });
+</script>
+
+</body>
+</html>
